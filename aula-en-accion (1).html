@@ -1,0 +1,2052 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Aula en Acción</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #eef6fb;
+        --panel: #ffffff;
+        --ink: #172033;
+        --muted: #667085;
+        --line: #d8e2ee;
+        --blue: #1e63d6;
+        --blue-dark: #174ea8;
+        --sky: #e9f5ff;
+        --green: #22a66f;
+        --green-soft: #eaf8f1;
+        --teal: #169b9f;
+        --teal-soft: #e6f7f7;
+        --amber: #e89b16;
+        --amber-soft: #fff5df;
+        --red: #d44747;
+        --red-soft: #fff0f0;
+        --sidebar: #102846;
+        --shadow: 0 16px 40px rgba(23, 32, 51, 0.09);
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+      }
+
+      body {
+        color: var(--ink);
+        background:
+          linear-gradient(rgba(30, 99, 214, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(30, 99, 214, 0.035) 1px, transparent 1px),
+          var(--bg);
+        background-size: 28px 28px;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .screen {
+        display: none;
+        width: 100vw;
+        height: 100vh;
+      }
+
+      .screen.active {
+        display: grid;
+      }
+
+      .login-screen {
+        grid-template-columns: minmax(430px, 1fr) minmax(420px, 0.82fr);
+        background:
+          linear-gradient(135deg, rgba(30, 99, 214, 0.12), transparent 42%),
+          linear-gradient(145deg, #f8fcff 0%, #e8f4fb 56%, #edf9f4 100%);
+      }
+
+      .login-copy {
+        display: grid;
+        align-content: center;
+        padding: 7vh 6vw;
+      }
+
+      .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin-bottom: 34px;
+      }
+
+      .logo {
+        display: grid;
+        width: 52px;
+        height: 52px;
+        place-items: center;
+        border-radius: 14px;
+        color: #fff;
+        background: linear-gradient(135deg, #1e63d6, #22a66f);
+        font-weight: 900;
+      }
+
+      .brand-row strong {
+        display: block;
+        font-size: 1.25rem;
+      }
+
+      .brand-row span {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted);
+      }
+
+      .login-copy h1 {
+        max-width: 740px;
+        margin: 0;
+        font-size: clamp(2.4rem, 4vw, 4.9rem);
+        line-height: 1.02;
+        letter-spacing: 0;
+      }
+
+      .login-copy p {
+        max-width: 690px;
+        margin: 22px 0 0;
+        color: var(--muted);
+        font-size: 1.08rem;
+        line-height: 1.58;
+      }
+
+      .login-preview {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        max-width: 820px;
+        margin-top: 34px;
+      }
+
+      .preview-card {
+        display: grid;
+        gap: 8px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: 0 12px 30px rgba(23, 32, 51, 0.07);
+      }
+
+      .preview-icon {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border-radius: 8px;
+        color: var(--blue-dark);
+        background: var(--sky);
+      }
+
+      .preview-card strong {
+        display: block;
+      }
+
+      .preview-card span {
+        display: block;
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.35;
+      }
+
+      .login-panel-wrap {
+        display: grid;
+        place-items: center;
+        padding: 7vh 6vw;
+      }
+
+      .login-panel {
+        width: min(430px, 100%);
+        padding: 28px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: var(--shadow);
+      }
+
+      .login-message {
+        display: none;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border: 1px solid #bfe5ea;
+        border-radius: 8px;
+        color: #0f6870;
+        background: var(--teal-soft);
+        font-weight: 700;
+      }
+
+      .login-message.show {
+        display: block;
+      }
+
+      .login-panel h2 {
+        margin: 0 0 8px;
+        font-size: 1.65rem;
+      }
+
+      .login-panel p {
+        margin: 0 0 20px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      label {
+        display: grid;
+        gap: 7px;
+        color: #344054;
+        font-size: 0.92rem;
+        font-weight: 700;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 11px 12px;
+        color: var(--ink);
+        background: #fff;
+        outline: none;
+      }
+
+      textarea {
+        min-height: 104px;
+        resize: none;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px rgba(30, 99, 214, 0.12);
+      }
+
+      .field {
+        margin-bottom: 13px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 10px 15px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--ink);
+        background: #fff;
+        text-decoration: none;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 24px rgba(23, 32, 51, 0.10);
+      }
+
+      .button.primary {
+        border-color: var(--blue);
+        color: #fff;
+        background: var(--blue);
+      }
+
+      .button.primary:hover {
+        background: var(--blue-dark);
+      }
+
+      .button.ghost {
+        color: var(--blue-dark);
+        background: #eef5ff;
+      }
+
+      .button.soft {
+        color: #0d7478;
+        border-color: #bfe5ea;
+        background: var(--teal-soft);
+      }
+
+      .app-screen {
+        grid-template-columns: 278px minmax(0, 1fr);
+        background:
+          linear-gradient(rgba(255, 255, 255, 0.60), rgba(255, 255, 255, 0.60)),
+          linear-gradient(rgba(30, 99, 214, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(30, 99, 214, 0.045) 1px, transparent 1px),
+          var(--bg);
+        background-size: auto, 30px 30px, 30px 30px, auto;
+      }
+
+      .sidebar {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        height: 100vh;
+        padding: 22px 18px;
+        background:
+          linear-gradient(180deg, rgba(34, 166, 111, 0.16), transparent 34%),
+          var(--sidebar);
+        color: #fff;
+      }
+
+      .side-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      }
+
+      .side-brand .logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+      }
+
+      .side-brand span {
+        color: #bfd0ea;
+        font-size: 0.9rem;
+      }
+
+      .nav {
+        display: grid;
+        align-content: start;
+        gap: 9px;
+        margin-top: 24px;
+      }
+
+      .nav-button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 13px;
+        border: 0;
+        border-radius: 8px;
+        color: #dce9ff;
+        background: transparent;
+        text-align: left;
+      }
+
+      .nav-button:hover,
+      .nav-button.active {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      .nav-icon {
+        display: grid;
+        width: 29px;
+        height: 29px;
+        place-items: center;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.13);
+      }
+
+      .side-user {
+        padding: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #e5efff;
+        line-height: 1.4;
+      }
+
+      .main {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        height: 100vh;
+        padding: 24px;
+        overflow: hidden;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 18px;
+      }
+
+      .topbar h1 {
+        margin: 0;
+        font-size: clamp(1.65rem, 2.5vw, 2.35rem);
+        letter-spacing: 0;
+      }
+
+      .topbar p {
+        margin: 6px 0 0;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: max-content;
+      }
+
+      .top-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 38px;
+        padding: 8px 12px;
+        border: 1px solid #bfe5ea;
+        border-radius: 999px;
+        color: #0d7478;
+        background: rgba(230, 247, 247, 0.92);
+        font-weight: 800;
+      }
+
+      .avatar {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border-radius: 50%;
+        color: var(--blue);
+        background: #eaf2ff;
+        font-weight: 900;
+      }
+
+      .workspace {
+        min-height: 0;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.86)),
+          var(--panel);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .view {
+        display: none;
+        height: 100%;
+        padding: 22px;
+        overflow: auto;
+      }
+
+      .view.active {
+        display: grid;
+      }
+
+      .view-block {
+        min-height: 0;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 16px;
+      }
+
+      .section-head h2 {
+        margin: 0;
+        font-size: 1.42rem;
+      }
+
+      .section-head p {
+        max-width: 760px;
+        margin: 5px 0 0;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .grid {
+        display: grid;
+        gap: 14px;
+      }
+
+      .dashboard {
+        grid-template-columns: minmax(0, 1.2fr) minmax(330px, 0.8fr);
+        min-height: 0;
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 10px 26px rgba(23, 32, 51, 0.05);
+      }
+
+      .panel.pad {
+        padding: 18px;
+      }
+
+      .welcome {
+        display: grid;
+        align-content: center;
+        padding: 28px;
+        background:
+          linear-gradient(135deg, rgba(30, 99, 214, 0.13), transparent 58%),
+          linear-gradient(160deg, transparent 62%, rgba(34, 166, 111, 0.12)),
+          #fff;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .welcome::after {
+        content: "Clase aplicada";
+        position: absolute;
+        right: 24px;
+        bottom: 22px;
+        padding: 10px 14px;
+        border: 1px solid #bfe5ea;
+        border-radius: 8px;
+        color: #0d7478;
+        background: rgba(230, 247, 247, 0.90);
+        font-weight: 900;
+      }
+
+      .welcome h2 {
+        max-width: 760px;
+        margin: 0;
+        font-size: clamp(2rem, 3.5vw, 3.8rem);
+        line-height: 1.03;
+      }
+
+      .welcome p {
+        max-width: 760px;
+        margin: 14px 0 0;
+        color: var(--muted);
+        font-size: 1.02rem;
+        line-height: 1.55;
+      }
+
+      .quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+      }
+
+      .status-list {
+        display: grid;
+        gap: 11px;
+        margin-top: 14px;
+      }
+
+      .status-item {
+        display: flex;
+        gap: 11px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfdff;
+      }
+
+      .dot {
+        display: grid;
+        width: 28px;
+        height: 28px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 50%;
+        color: #fff;
+        background: var(--green);
+        font-weight: 900;
+      }
+
+      .dot.warn { background: var(--amber); }
+      .dot.red { background: var(--red); }
+
+      .status-item strong {
+        display: block;
+      }
+
+      .status-item span {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .stat {
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: linear-gradient(180deg, #fff, #f8fbff);
+      }
+
+      .stat span {
+        color: var(--muted);
+      }
+
+      .stat strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 2rem;
+      }
+
+      .two-col {
+        grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+        min-height: 0;
+      }
+
+      .three-col {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .card {
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 1.05rem;
+      }
+
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .badge {
+        display: inline-flex;
+        width: fit-content;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 800;
+      }
+
+      .badge.green {
+        color: #11764d;
+        background: var(--green-soft);
+      }
+
+      .badge.amber {
+        color: #8a5a05;
+        background: var(--amber-soft);
+      }
+
+      .badge.red {
+        color: #9f2f2f;
+        background: var(--red-soft);
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .span-2 {
+        grid-column: 1 / -1;
+      }
+
+      .upload-area {
+        display: grid;
+        place-items: center;
+        min-height: 138px;
+        border: 1px dashed #97b4d5;
+        border-radius: 8px;
+        background: #f7fbff;
+        color: var(--muted);
+        text-align: center;
+        transition: border 0.15s ease, background 0.15s ease, transform 0.15s ease;
+      }
+
+      .upload-area.clickable:hover {
+        border-color: var(--teal);
+        background: #eefafa;
+        transform: translateY(-1px);
+      }
+
+      .upload-area.ready {
+        border-style: solid;
+        border-color: #94d7b5;
+        background: var(--green-soft);
+      }
+
+      .upload-area strong {
+        display: block;
+        color: var(--ink);
+      }
+
+      .table {
+        display: grid;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 170px 120px;
+        gap: 12px;
+        align-items: center;
+        padding: 13px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .row:last-child {
+        border-bottom: 0;
+      }
+
+      .row.header {
+        color: #475467;
+        background: #f7faff;
+        font-size: 0.88rem;
+        font-weight: 800;
+      }
+
+      .folder-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        align-items: center;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .folder-list {
+        display: grid;
+        gap: 11px;
+      }
+
+      .folder-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .theme-folder {
+        display: grid;
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: linear-gradient(180deg, #fff, #f9fcff);
+      }
+
+      .theme-folder.hidden {
+        display: none;
+      }
+
+      .folder-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin: 0 0 14px;
+      }
+
+      .filter-button {
+        min-height: 36px;
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        background: #fff;
+      }
+
+      .filter-button.active {
+        color: var(--blue-dark);
+        border-color: #8db7ff;
+        background: #eaf2ff;
+        font-weight: 800;
+      }
+
+      .recording-list {
+        display: grid;
+        gap: 9px;
+      }
+
+      .recording {
+        display: grid;
+        gap: 7px;
+        padding: 11px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfdff;
+      }
+
+      .recording:hover,
+      .folder-row:hover,
+      .status-item:hover,
+      .stat:hover {
+        border-color: #bad1ef;
+        box-shadow: 0 10px 22px rgba(23, 32, 51, 0.07);
+      }
+
+      .folder-row strong {
+        display: block;
+      }
+
+      .folder-row span {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .comments {
+        display: grid;
+        gap: 12px;
+      }
+
+      .comment {
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .comment strong {
+        display: block;
+        margin-bottom: 5px;
+      }
+
+      .comment p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .cycle {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .cycle-card {
+        min-height: 232px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .number {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border-radius: 50%;
+        color: #fff;
+        background: var(--blue);
+        font-weight: 900;
+      }
+
+      .cycle-card strong {
+        display: block;
+        margin-top: 16px;
+      }
+
+      .cycle-card span {
+        display: block;
+        margin-top: 8px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .notice {
+        display: none;
+        margin-top: 11px;
+        padding: 11px 12px;
+        border: 1px solid #b7e4cc;
+        border-radius: 8px;
+        color: #0f6844;
+        background: var(--green-soft);
+        font-weight: 800;
+      }
+
+      .notice.show {
+        display: block;
+      }
+
+      .progress {
+        display: none;
+        width: min(360px, 100%);
+        height: 8px;
+        margin: 10px auto 0;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #d9e9f5;
+      }
+
+      .progress span {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--blue), var(--green));
+      }
+
+      .upload-area.ready .progress {
+        display: block;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: none;
+        place-items: center;
+        padding: 24px;
+        background: rgba(16, 40, 70, 0.48);
+      }
+
+      .modal-backdrop.show {
+        display: grid;
+      }
+
+      .modal {
+        width: min(620px, 100%);
+        overflow: hidden;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22);
+      }
+
+      .modal header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 17px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .modal h3 {
+        margin: 0;
+      }
+
+      .modal-body {
+        padding: 18px;
+      }
+
+      .video-frame {
+        display: grid;
+        place-items: center;
+        min-height: 210px;
+        margin-top: 14px;
+        border-radius: 8px;
+        color: #fff;
+        background:
+          linear-gradient(135deg, rgba(16, 40, 70, 0.92), rgba(30, 99, 214, 0.86)),
+          var(--sidebar);
+      }
+
+      .play {
+        display: grid;
+        width: 58px;
+        height: 58px;
+        place-items: center;
+        border-radius: 50%;
+        color: var(--blue-dark);
+        background: #fff;
+        font-weight: 900;
+      }
+
+      .close {
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      @media (max-width: 980px) {
+        html,
+        body {
+          overflow: auto;
+        }
+
+        .screen {
+          height: auto;
+          min-height: 100vh;
+        }
+
+        .login-screen,
+        .app-screen,
+        .dashboard,
+        .two-col,
+        .three-col,
+        .folder-grid,
+        .cycle,
+        .stats,
+        .login-preview {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar,
+        .main {
+          height: auto;
+        }
+
+        .workspace,
+        .view {
+          height: auto;
+          overflow: visible;
+        }
+
+        .row {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 1250px) and (min-width: 981px) {
+        .folder-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      /* Visual refresh: teacher-friendly workspace */
+      :root {
+        --bg: #eef8f7;
+        --line: #cfe0e9;
+        --blue: #2563eb;
+        --blue-dark: #1d4ed8;
+        --green: #16a36b;
+        --green-soft: #e6f8ef;
+        --teal: #0f9aa6;
+        --teal-soft: #e4f7f8;
+        --amber: #f59e0b;
+        --amber-soft: #fff3d8;
+        --sidebar: #ffffff;
+        --shadow: 0 18px 44px rgba(31, 64, 98, 0.10);
+      }
+
+      body {
+        background:
+          radial-gradient(circle at 6% 10%, rgba(37, 99, 235, 0.16), transparent 26rem),
+          radial-gradient(circle at 94% 18%, rgba(22, 163, 107, 0.16), transparent 24rem),
+          linear-gradient(135deg, #f7fcff 0%, #eef8f7 54%, #f5fbff 100%);
+      }
+
+      .login-screen {
+        background:
+          radial-gradient(circle at 13% 18%, rgba(37, 99, 235, 0.18), transparent 29rem),
+          radial-gradient(circle at 80% 82%, rgba(22, 163, 107, 0.18), transparent 24rem),
+          linear-gradient(135deg, #f8fdff 0%, #eaf7f8 56%, #f5fbff 100%);
+      }
+
+      .login-copy h1 {
+        max-width: 820px;
+        color: #12324f;
+      }
+
+      .login-panel,
+      .preview-card {
+        border-color: rgba(37, 99, 235, 0.16);
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(10px);
+      }
+
+      .app-screen {
+        position: relative;
+        overflow: hidden;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr);
+        background:
+          radial-gradient(circle at 8% 12%, rgba(37, 99, 235, 0.12), transparent 26rem),
+          radial-gradient(circle at 92% 18%, rgba(22, 163, 107, 0.13), transparent 24rem),
+          linear-gradient(135deg, #f7fcff 0%, #eef8f7 52%, #f6fbff 100%);
+      }
+
+      .app-screen::before {
+        content: "ABC  123  fx  aula  video  √";
+        position: absolute;
+        right: -28px;
+        bottom: 8px;
+        max-width: 780px;
+        color: rgba(15, 100, 112, 0.075);
+        font-size: clamp(2.8rem, 7vw, 6.4rem);
+        font-weight: 900;
+        letter-spacing: 0.14em;
+        line-height: 1.35;
+        pointer-events: none;
+        transform: rotate(-5deg);
+      }
+
+      .sidebar {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        height: auto;
+        padding: 14px 24px;
+        border-bottom: 1px solid rgba(207, 224, 233, 0.9);
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.86);
+        backdrop-filter: blur(14px);
+        box-shadow: 0 10px 30px rgba(31, 64, 98, 0.08);
+      }
+
+      .side-brand {
+        min-width: 230px;
+        padding-bottom: 0;
+        border-bottom: 0;
+      }
+
+      .side-brand span,
+      .side-user span {
+        color: #64748b;
+      }
+
+      .side-brand .logo,
+      .logo {
+        background: linear-gradient(135deg, #2563eb, #0f9aa6 52%, #16a36b);
+        box-shadow: 0 10px 22px rgba(37, 99, 235, 0.22);
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 0;
+      }
+
+      .nav-button {
+        width: auto;
+        min-height: 42px;
+        padding: 9px 12px;
+        color: #475569;
+        background: transparent;
+        white-space: nowrap;
+      }
+
+      .nav-button:hover,
+      .nav-button.active {
+        color: #0f3f7a;
+        background: #eaf4ff;
+      }
+
+      .nav-button.active {
+        box-shadow: inset 0 -2px 0 var(--blue);
+      }
+
+      .nav-icon {
+        color: #0f6470;
+        background: var(--teal-soft);
+      }
+
+      .side-user {
+        min-width: 190px;
+        padding: 10px 12px;
+        border-color: rgba(37, 99, 235, 0.16);
+        color: var(--ink);
+        background: #f7fbff;
+      }
+
+      .main {
+        position: relative;
+        z-index: 1;
+        height: calc(100vh - 73px);
+        padding: 22px clamp(18px, 3vw, 34px) 24px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        padding: 0 4px;
+      }
+
+      .topbar h1 {
+        color: #12324f;
+      }
+
+      .workspace {
+        border: 0;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 20px 60px rgba(31, 64, 98, 0.12);
+      }
+
+      .view {
+        padding: 24px;
+      }
+
+      .panel,
+      .stat,
+      .table,
+      .folder-row,
+      .theme-folder,
+      .comment,
+      .recording {
+        border-color: rgba(37, 99, 235, 0.13);
+        background: rgba(255, 255, 255, 0.92);
+      }
+
+      .welcome {
+        min-height: 290px;
+        border: 1px solid rgba(37, 99, 235, 0.12);
+        background:
+          linear-gradient(135deg, rgba(37, 99, 235, 0.13), transparent 50%),
+          radial-gradient(circle at 86% 22%, rgba(22, 163, 107, 0.20), transparent 12rem),
+          linear-gradient(135deg, #ffffff 0%, #f2fbff 100%);
+      }
+
+      .welcome::before {
+        content: "Aula";
+        position: absolute;
+        right: 28px;
+        top: 28px;
+        width: 120px;
+        height: 74px;
+        display: grid;
+        place-items: center;
+        border: 3px solid rgba(15, 154, 166, 0.32);
+        border-radius: 8px;
+        color: rgba(15, 100, 112, 0.74);
+        background: rgba(255, 255, 255, 0.70);
+        font-weight: 900;
+        transform: rotate(2deg);
+      }
+
+      .welcome::after {
+        content: "Video pendiente";
+        right: 28px;
+        bottom: 26px;
+        color: #9a5b00;
+        border-color: #ffd27a;
+        background: var(--amber-soft);
+      }
+
+      .welcome h2 {
+        max-width: 620px;
+      }
+
+      .welcome p {
+        max-width: 600px;
+      }
+
+      .stat {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .stat::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 5px;
+        background: linear-gradient(180deg, var(--blue), var(--teal));
+      }
+
+      .stat strong {
+        color: #12324f;
+      }
+
+      .section-head {
+        padding: 2px 2px 0;
+      }
+
+      .section-head h2 {
+        color: #12324f;
+      }
+
+      .theme-folder {
+        --folder-accent: var(--teal);
+        --folder-soft: var(--teal-soft);
+        position: relative;
+        overflow: hidden;
+        border-left: 7px solid var(--folder-accent);
+        background: linear-gradient(180deg, var(--folder-soft), rgba(255, 255, 255, 0.96) 42%);
+        box-shadow: 0 12px 28px rgba(31, 64, 98, 0.07);
+      }
+
+      .theme-folder::after {
+        content: "";
+        position: absolute;
+        right: -34px;
+        top: -34px;
+        width: 102px;
+        height: 102px;
+        border-radius: 50%;
+        background: var(--folder-soft);
+      }
+
+      .theme-folder > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .theme-folder[data-topic="cuestionarios"] {
+        --folder-accent: #2563eb;
+        --folder-soft: #e8f1ff;
+      }
+
+      .theme-folder[data-topic="ejemplos"] {
+        --folder-accent: #16a36b;
+        --folder-soft: #e6f8ef;
+      }
+
+      .theme-folder[data-topic="pizarra"] {
+        --folder-accent: #f59e0b;
+        --folder-soft: #fff3d8;
+      }
+
+      .theme-folder[data-topic="juegos"] {
+        --folder-accent: #a855f7;
+        --folder-soft: #f4e8ff;
+      }
+
+      .theme-folder .badge {
+        color: #17324d;
+        background: var(--folder-soft);
+      }
+
+      .theme-folder .recording {
+        border-left: 4px solid var(--folder-accent);
+      }
+
+      #view-capacitaciones,
+      #view-aplicacion,
+      #view-retro {
+        border-radius: 8px;
+      }
+
+      #view-capacitaciones {
+        background:
+          radial-gradient(circle at 88% 8%, rgba(37, 99, 235, 0.16), transparent 15rem),
+          linear-gradient(135deg, #f7fbff 0%, #eaf3ff 100%);
+      }
+
+      #view-capacitaciones .panel.pad {
+        border-left: 7px solid #2563eb;
+        background:
+          linear-gradient(135deg, rgba(37, 99, 235, 0.10), transparent 56%),
+          #ffffff;
+      }
+
+      #view-capacitaciones .section-head h2::before {
+        content: "◫";
+        display: inline-grid;
+        width: 34px;
+        height: 34px;
+        margin-right: 10px;
+        place-items: center;
+        border-radius: 8px;
+        color: #1d4ed8;
+        background: #dcecff;
+      }
+
+      #view-capacitaciones .table {
+        border-left: 7px solid #60a5fa;
+        background: linear-gradient(180deg, #ffffff, #f2f7ff);
+      }
+
+      #view-capacitaciones .row.header {
+        color: #143c7d;
+        background: #dcecff;
+      }
+
+      #view-capacitaciones input,
+      #view-capacitaciones select {
+        background: #f8fbff;
+      }
+
+      #view-aplicacion {
+        background:
+          radial-gradient(circle at 8% 12%, rgba(15, 154, 166, 0.15), transparent 16rem),
+          radial-gradient(circle at 92% 88%, rgba(22, 163, 107, 0.13), transparent 14rem),
+          linear-gradient(135deg, #f5fffb 0%, #e8f8f8 100%);
+      }
+
+      #view-aplicacion .two-col > .panel:first-child {
+        border-left: 7px solid #0f9aa6;
+        background:
+          linear-gradient(135deg, rgba(15, 154, 166, 0.13), transparent 58%),
+          #ffffff;
+      }
+
+      #view-aplicacion .section-head h2::before {
+        content: "▶";
+        display: inline-grid;
+        width: 34px;
+        height: 34px;
+        margin-right: 10px;
+        place-items: center;
+        border-radius: 8px;
+        color: #0d7478;
+        background: #d7f4f4;
+      }
+
+      #view-aplicacion .two-col > .panel:last-child {
+        border-left: 7px solid #16a36b;
+        background:
+          linear-gradient(135deg, rgba(22, 163, 107, 0.11), transparent 56%),
+          #ffffff;
+      }
+
+      #view-aplicacion .upload-area {
+        border-color: #79cfd3;
+        background:
+          linear-gradient(135deg, rgba(15, 154, 166, 0.15), rgba(22, 163, 107, 0.08)),
+          #f2fbfb;
+      }
+
+      #view-aplicacion input,
+      #view-aplicacion select,
+      #view-aplicacion textarea {
+        background: #fbfffe;
+      }
+
+      #view-retro {
+        background:
+          radial-gradient(circle at 9% 18%, rgba(168, 85, 247, 0.14), transparent 16rem),
+          radial-gradient(circle at 92% 72%, rgba(245, 158, 11, 0.15), transparent 15rem),
+          linear-gradient(135deg, #fffbff 0%, #f7efff 100%);
+      }
+
+      #view-retro .comments {
+        align-content: start;
+      }
+
+      #view-retro .section-head h2::before {
+        content: "✎";
+        display: inline-grid;
+        width: 34px;
+        height: 34px;
+        margin-right: 10px;
+        place-items: center;
+        border-radius: 8px;
+        color: #8b2bd6;
+        background: #f1defd;
+      }
+
+      #view-retro .comment {
+        border-left: 7px solid #a855f7;
+        background:
+          linear-gradient(135deg, rgba(168, 85, 247, 0.10), transparent 58%),
+          #ffffff;
+      }
+
+      #view-retro .comment:nth-child(2) {
+        border-left-color: #f59e0b;
+        background:
+          linear-gradient(135deg, rgba(245, 158, 11, 0.12), transparent 58%),
+          #ffffff;
+      }
+
+      #view-retro .comment:nth-child(3) {
+        border-left-color: #2563eb;
+        background:
+          linear-gradient(135deg, rgba(37, 99, 235, 0.10), transparent 58%),
+          #ffffff;
+      }
+
+      #view-retro .panel.pad {
+        border-left: 7px solid #ec4899;
+        background:
+          linear-gradient(135deg, rgba(236, 72, 153, 0.10), transparent 58%),
+          #ffffff;
+      }
+
+      #view-retro textarea,
+      #view-retro select {
+        background: #fffbff;
+      }
+
+      .theme-folder h3 {
+        color: #12324f;
+      }
+
+      .recording {
+        background: linear-gradient(180deg, #ffffff, #f8fcff);
+      }
+
+      .upload-area {
+        background:
+          linear-gradient(135deg, rgba(37, 99, 235, 0.06), transparent),
+          #f8fcff;
+      }
+
+      .button.primary {
+        border-color: transparent;
+        background: linear-gradient(135deg, var(--blue), var(--teal));
+        box-shadow: 0 12px 24px rgba(37, 99, 235, 0.18);
+      }
+
+      .button.primary:hover {
+        background: linear-gradient(135deg, var(--blue-dark), #0d8790);
+      }
+
+      @media (max-width: 1120px) {
+        .sidebar {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .side-brand,
+        .side-user {
+          min-width: 0;
+          width: 100%;
+        }
+
+        .nav {
+          justify-content: flex-start;
+          overflow-x: auto;
+          width: 100%;
+          padding-bottom: 2px;
+        }
+
+        .main {
+          height: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="screen login-screen active" id="loginScreen">
+      <div class="login-copy">
+        <div class="brand-row">
+          <div class="logo">AA</div>
+          <div>
+            <strong>Aula en Acción</strong>
+            <span>I.E. San Francisco de Borja</span>
+          </div>
+        </div>
+        <h1>Capacitaciones docentes aplicadas en clase</h1>
+        <p>Registra la capacitación, sube el video de clase y recibe comentarios docentes.</p>
+        <div class="login-preview">
+          <div class="preview-card"><span class="preview-icon">◫</span><strong>Capacitaciones</strong><span>Curso y estrategia.</span></div>
+          <div class="preview-card"><span class="preview-icon">▶</span><strong>Grabaciones</strong><span>Videos por tema.</span></div>
+          <div class="preview-card"><span class="preview-icon">✎</span><strong>Retroalimentación</strong><span>Comentarios docentes.</span></div>
+        </div>
+      </div>
+
+      <div class="login-panel-wrap">
+        <div class="login-panel">
+          <h2>Iniciar sesión</h2>
+          <p>Ingresa con tu cuenta institucional.</p>
+          <label class="field">Correo institucional
+            <input value="docente@sfborja.edu.pe" aria-label="Correo institucional">
+          </label>
+          <label class="field">Contraseña
+            <input type="password" value="123456" aria-label="Contraseña">
+          </label>
+          <button class="button primary" id="loginButton" type="button" style="width: 100%;">Entrar</button>
+          <button class="button ghost" id="recoverButton" type="button" style="width: 100%; margin-top: 10px;">Recuperar contraseña</button>
+          <div class="login-message" id="loginMessage">Se envió un enlace de recuperación al correo institucional.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen app-screen" id="appScreen">
+      <aside class="sidebar">
+        <div>
+          <div class="side-brand">
+            <div class="logo">AA</div>
+            <div>
+              <strong>Aula en Acción</strong><br>
+              <span>Panel docente</span>
+            </div>
+          </div>
+
+          <nav class="nav" aria-label="Vistas">
+            <button class="nav-button active" data-view="panel"><span class="nav-icon">⌂</span>Panel</button>
+            <button class="nav-button" data-view="capacitaciones"><span class="nav-icon">◫</span>Capacitaciones</button>
+            <button class="nav-button" data-view="aplicacion"><span class="nav-icon">＋</span>Aplicación + video</button>
+            <button class="nav-button" data-view="carpeta"><span class="nav-icon">▣</span>Carpeta compartida</button>
+            <button class="nav-button" data-view="retro"><span class="nav-icon">✎</span>Retroalimentación</button>
+          </nav>
+        </div>
+
+        <div class="side-user">
+          <strong>María Torres</strong><br>
+          Secundaria<br>
+          <span style="color:#bfd0ea;">San Borja, Lima</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1 id="pageTitle">Panel</h1>
+            <p id="pageSubtitle">Videos pendientes, carpetas y comentarios.</p>
+          </div>
+          <div class="top-actions">
+            <button class="top-pill" data-view="retro" type="button">2 comentarios nuevos</button>
+            <button class="button" id="logoutButton" type="button">Salir</button>
+            <div class="avatar">M</div>
+          </div>
+        </header>
+
+        <div class="workspace">
+          <section class="view active" id="view-panel">
+            <div class="grid view-block">
+              <div class="grid dashboard">
+                <div class="panel welcome">
+                  <h2>Buenas tardes, María</h2>
+                  <p>Falta subir un video y revisar 2 comentarios docentes.</p>
+                  <div class="quick-actions">
+                    <button class="button primary" data-view="aplicacion">Registrar aplicación y video</button>
+                    <button class="button" data-view="carpeta">Ver carpeta compartida</button>
+                    <button class="button" data-view="retro">Ver comentarios</button>
+                  </div>
+                </div>
+
+                <div class="panel pad">
+                  <h2 style="margin-top: 0;">Pendientes</h2>
+                  <div class="status-list">
+                    <div class="status-item"><span class="dot warn">!</span><div><strong>Subir video</strong><span>Aplicación de cuestionario interactivo.</span></div></div>
+                    <div class="status-item"><span class="dot">✓</span><div><strong>Capacitación registrada</strong><span>Uso de ejemplos reales en clase.</span></div></div>
+                    <div class="status-item"><span class="dot red">2</span><div><strong>Comentarios nuevos</strong><span>Retroalimentación de docentes del área.</span></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stats">
+                <div class="stat"><span>Capacitaciones registradas</span><strong id="statTrainings">3</strong></div>
+                <div class="stat"><span>Aplicaciones con video</span><strong id="statActivities">5</strong></div>
+                <div class="stat"><span>Grabaciones compartidas</span><strong id="statEvidence">4</strong></div>
+                <div class="stat"><span>Comentarios docentes</span><strong id="statComments">8</strong></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="view-capacitaciones">
+            <div class="view-block">
+              <div class="section-head">
+                <div>
+                  <h2>Capacitaciones registradas</h2>
+                  <p>Guarda el curso y la estrategia que aplicarás.</p>
+                </div>
+              </div>
+
+              <div class="grid two-col">
+                <div class="panel pad">
+                  <form id="trainingForm">
+                    <label class="field">Origen
+                      <select id="trainingSource">
+                        <option>Minedu</option>
+                        <option>PerúEduca</option>
+                        <option>Capacitación interna del colegio</option>
+                      </select>
+                    </label>
+                    <label class="field">Estrategia aprendida
+                      <select id="trainingStrategy">
+                        <option>Uso de ejemplos reales</option>
+                        <option>Dinámica o juego educativo</option>
+                        <option>Cuestionario para verificar comprensión</option>
+                        <option>Participación en pizarra</option>
+                      </select>
+                    </label>
+                    <label class="field">Curso
+                      <input id="trainingCourse" value="Matemática">
+                    </label>
+                    <button class="button primary" type="submit">Guardar capacitación</button>
+                    <div class="notice" id="trainingNotice">Capacitación guardada.</div>
+                  </form>
+                </div>
+
+                <div class="table" id="trainingTable">
+                  <div class="row header"><span>Origen</span><span>Estrategia</span><span>Curso</span><span>Estado</span></div>
+                  <div class="row"><span>PerúEduca</span><span>Cuestionario para verificar comprensión</span><span>Matemática</span><span class="badge amber">Pendiente de video</span></div>
+                  <div class="row"><span>Minedu</span><span>Uso de ejemplos reales</span><span>Comunicación</span><span class="badge green">Con video</span></div>
+                  <div class="row"><span>Interna</span><span>Participación en pizarra</span><span>Ciencia</span><span class="badge green">Con video</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="view-aplicacion">
+            <div class="view-block">
+              <div class="section-head">
+                <div>
+                  <h2>Registrar aplicación y video</h2>
+                  <p>Registra la clase y adjunta el video.</p>
+                </div>
+              </div>
+
+              <div class="grid two-col">
+                <div class="panel pad">
+                  <form id="activityForm">
+                    <div class="form-grid">
+                      <label class="field">Capacitación relacionada
+                        <select>
+                          <option>Cuestionario para verificar comprensión</option>
+                          <option>Uso de ejemplos reales</option>
+                          <option>Participación en pizarra</option>
+                        </select>
+                      </label>
+                      <label class="field">Grado
+                        <select>
+                          <option>1ro de secundaria</option>
+                          <option>2do de secundaria</option>
+                          <option selected>3ro de secundaria</option>
+                          <option>4to de secundaria</option>
+                          <option>5to de secundaria</option>
+                        </select>
+                      </label>
+                      <label class="field">Curso
+                        <input value="Matemática">
+                      </label>
+                      <label class="field">Fecha de clase
+                        <input type="date" value="2026-06-24">
+                      </label>
+                      <label class="field span-2">Descripción de la actividad
+                        <textarea>Se aplicará un cuestionario corto al final de la clase para verificar si los estudiantes pueden relacionar el tema con ejemplos reales.</textarea>
+                      </label>
+                      <label class="field">Tema de la subcarpeta
+                        <select id="activityTopic">
+                          <option>Cuestionarios interactivos</option>
+                          <option>Ejemplos reales</option>
+                          <option>Participación en pizarra</option>
+                          <option>Juegos educativos</option>
+                        </select>
+                      </label>
+                      <label class="field">Nombre del video
+                        <input id="videoName" value="cuestionario_3ro_matematica.mp4">
+                      </label>
+                      <div class="upload-area clickable span-2" id="uploadArea">
+                        <div>
+                          <strong id="uploadTitle">Adjuntar video de la clase</strong>
+                          <span id="uploadText">Formato sugerido: MP4. Este video queda como prueba de aplicación.</span>
+                          <div class="progress"><span></span></div>
+                        </div>
+                      </div>
+                    </div>
+                    <button class="button primary" type="submit">Guardar aplicación y subir video</button>
+                    <div class="notice" id="activityNotice">Aplicación registrada y video enviado a la carpeta compartida.</div>
+                  </form>
+                </div>
+
+                <div class="panel pad">
+                  <h2 style="margin-top: 0;">Mis videos enviados</h2>
+                  <div class="folder-list" id="myUploadsList">
+                    <div class="folder-row"><div><strong>Cuestionario interactivo - Matemática</strong><span>Cuestionarios interactivos · 3ro secundaria · Pendiente de revisión</span></div><button class="button" data-open="Cuestionario interactivo - Matemática">Ver video</button></div>
+                    <div class="folder-row"><div><strong>Ejemplo real - Comunicación</strong><span>Ejemplos reales · 2do secundaria · Revisado</span></div><button class="button" data-open="Ejemplo real - Comunicación">Ver video</button></div>
+                    <div class="folder-row"><div><strong>Participación en pizarra - Ciencia</strong><span>Participación en pizarra · 4to secundaria · Revisado</span></div><button class="button" data-open="Participación en pizarra - Ciencia">Ver video</button></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="view-carpeta">
+            <div class="view-block">
+              <div class="section-head">
+                <div>
+                  <h2>Carpeta compartida</h2>
+                  <p>Videos de docentes organizados por tema.</p>
+                </div>
+              </div>
+
+              <div class="folder-toolbar" aria-label="Filtrar grabaciones por tema">
+                <button class="filter-button active" data-folder-filter="all">Todas</button>
+                <button class="filter-button" data-folder-filter="cuestionarios">Cuestionarios</button>
+                <button class="filter-button" data-folder-filter="ejemplos">Ejemplos reales</button>
+                <button class="filter-button" data-folder-filter="pizarra">Pizarra</button>
+                <button class="filter-button" data-folder-filter="juegos">Juegos</button>
+              </div>
+
+              <div class="folder-grid">
+                <div class="theme-folder" id="folder-cuestionarios" data-topic="cuestionarios">
+                  <span class="badge green">Subcarpeta</span>
+                  <h3 style="margin: 0;">Cuestionarios interactivos</h3>
+                  <div class="recording-list">
+                    <div class="recording"><strong>Matemática - 3ro</strong><span class="muted">María Torres · 12 min</span><button class="button" data-open="Matemática - cuestionario interactivo">Ver grabación</button></div>
+                    <div class="recording"><strong>Comprensión lectora</strong><span class="muted">Rosa Mendoza · 9 min</span><button class="button" data-open="Comunicación - cuestionario interactivo">Ver grabación</button></div>
+                  </div>
+                </div>
+
+                <div class="theme-folder" id="folder-ejemplos" data-topic="ejemplos">
+                  <span class="badge green">Subcarpeta</span>
+                  <h3 style="margin: 0;">Ejemplos reales</h3>
+                  <div class="recording-list">
+                    <div class="recording"><strong>Caso cotidiano</strong><span class="muted">Ana Ruiz · 11 min</span><button class="button" data-open="Comunicación - ejemplo real">Ver grabación</button></div>
+                    <div class="recording"><strong>Situación local</strong><span class="muted">Luis Paredes · 14 min</span><button class="button" data-open="Historia - ejemplo real">Ver grabación</button></div>
+                  </div>
+                </div>
+
+                <div class="theme-folder" id="folder-pizarra" data-topic="pizarra">
+                  <span class="badge green">Subcarpeta</span>
+                  <h3 style="margin: 0;">Participación en pizarra</h3>
+                  <div class="recording-list">
+                    <div class="recording"><strong>Resolución guiada</strong><span class="muted">Carlos Salas · 10 min</span><button class="button" data-open="Ciencia - participación en pizarra">Ver grabación</button></div>
+                    <div class="recording"><strong>Ejercicio grupal</strong><span class="muted">Henry Flores · 8 min</span><button class="button" data-open="Matemática - participación en pizarra">Ver grabación</button></div>
+                  </div>
+                </div>
+
+                <div class="theme-folder" id="folder-juegos" data-topic="juegos">
+                  <span class="badge green">Subcarpeta</span>
+                  <h3 style="margin: 0;">Juegos educativos</h3>
+                  <div class="recording-list">
+                    <div class="recording"><strong>Repaso por equipos</strong><span class="muted">Lucía Ramos · 13 min</span><button class="button" data-open="Comunicación - juego educativo">Ver grabación</button></div>
+                    <div class="recording"><strong>Reto rápido</strong><span class="muted">Jorge Medina · 7 min</span><button class="button" data-open="Matemática - juego educativo">Ver grabación</button></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="view-retro">
+            <div class="view-block">
+              <div class="section-head">
+                <div>
+                  <h2>Retroalimentación docente</h2>
+                  <p>Lee y escribe comentarios sobre grabaciones.</p>
+                </div>
+              </div>
+
+              <div class="grid two-col">
+                <div class="comments" id="comments">
+                  <article class="comment">
+                    <strong>Coordinación académica · Matemática</strong>
+                    <p>La actividad está bien enfocada. Agrega una breve conclusión para verificar qué aprendieron los estudiantes.</p>
+                  </article>
+                  <article class="comment">
+                    <strong>Docente de Comunicación</strong>
+                    <p>El ejemplo real ayuda a conectar el tema con conocimientos previos. Puede adaptarse a otros cursos.</p>
+                  </article>
+                  <article class="comment">
+                    <strong>Docente de Ciencia</strong>
+                    <p>La grabación muestra participación. Para la siguiente aplicación, guarda también algunas respuestas de los estudiantes.</p>
+                  </article>
+                </div>
+
+                <div class="panel pad">
+                  <form id="commentForm">
+                    <label class="field">Grabación revisada
+                      <select>
+                        <option>Ejemplo real - Comunicación</option>
+                        <option>Participación en pizarra - Ciencia</option>
+                      </select>
+                    </label>
+                    <label class="field">Comentario
+                      <textarea id="commentText">La actividad es clara y se puede adaptar a mi curso. Sugiero agregar una pregunta final de reflexión.</textarea>
+                    </label>
+                    <button class="button primary" type="submit">Enviar comentario</button>
+                    <div class="notice" id="commentNotice">Comentario enviado.</div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </section>
+
+    <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+      <div class="modal">
+        <header>
+          <h3 id="modalTitle">Video de clase</h3>
+          <button class="close" id="closeModal" type="button" aria-label="Cerrar">×</button>
+        </header>
+        <div class="modal-body">
+          <span class="badge green">Grabación compartida</span>
+          <p class="muted" id="modalText">Vista previa del video registrado por el docente.</p>
+          <div class="video-frame">
+            <div class="play">▶</div>
+          </div>
+          <p class="muted" style="margin-bottom: 0;">Video de la actividad aplicada en aula.</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const state = {
+        trainings: 3,
+        activities: 5,
+        evidence: 4,
+        comments: 8
+      };
+
+      const titles = {
+        panel: ["Panel", "Videos pendientes, carpetas y comentarios."],
+        capacitaciones: ["Capacitaciones", "Curso y estrategia que se aplicará."],
+        aplicacion: ["Aplicación + video", "Registro de clase y video de prueba."],
+        carpeta: ["Carpeta compartida", "Grabaciones por tema."],
+        retro: ["Retroalimentación", "Comentarios entre docentes para mejorar la enseñanza."]
+      };
+
+      function updateStats() {
+        document.getElementById("statTrainings").textContent = state.trainings;
+        document.getElementById("statActivities").textContent = state.activities;
+        document.getElementById("statEvidence").textContent = state.evidence;
+        document.getElementById("statComments").textContent = state.comments;
+      }
+
+      function showScreen(screen) {
+        document.getElementById("loginScreen").classList.toggle("active", screen === "login");
+        document.getElementById("appScreen").classList.toggle("active", screen === "app");
+      }
+
+      function showView(id) {
+        document.querySelectorAll(".view").forEach(function(view) {
+          view.classList.toggle("active", view.id === "view-" + id);
+        });
+        document.querySelectorAll(".nav-button").forEach(function(button) {
+          button.classList.toggle("active", button.dataset.view === id);
+        });
+        if (titles[id]) {
+          document.getElementById("pageTitle").textContent = titles[id][0];
+          document.getElementById("pageSubtitle").textContent = titles[id][1];
+        }
+      }
+
+      function showNotice(id) {
+        const notice = document.getElementById(id);
+        if (!notice) return;
+        notice.classList.add("show");
+        setTimeout(function() {
+          notice.classList.remove("show");
+        }, 3200);
+      }
+
+      document.getElementById("loginButton").addEventListener("click", function() {
+        showScreen("app");
+        showView("panel");
+      });
+
+      document.getElementById("recoverButton").addEventListener("click", function() {
+        document.getElementById("loginMessage").classList.add("show");
+      });
+
+      document.getElementById("logoutButton").addEventListener("click", function() {
+        showScreen("login");
+      });
+
+      document.querySelectorAll("[data-view]").forEach(function(button) {
+        button.addEventListener("click", function() {
+          showView(button.dataset.view);
+        });
+      });
+
+      const uploadArea = document.getElementById("uploadArea");
+      uploadArea.addEventListener("click", function() {
+        uploadArea.classList.add("ready");
+        document.getElementById("uploadTitle").textContent = "Video seleccionado";
+        document.getElementById("uploadText").textContent = document.getElementById("videoName").value + " · listo para enviar";
+      });
+
+      document.querySelectorAll("[data-folder-filter]").forEach(function(button) {
+        button.addEventListener("click", function() {
+          const filter = button.dataset.folderFilter;
+          document.querySelectorAll("[data-folder-filter]").forEach(function(item) {
+            item.classList.toggle("active", item === button);
+          });
+          document.querySelectorAll(".theme-folder").forEach(function(folder) {
+            folder.classList.toggle("hidden", filter !== "all" && folder.dataset.topic !== filter);
+          });
+        });
+      });
+
+      document.getElementById("trainingForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+        const source = document.getElementById("trainingSource").value;
+        const strategy = document.getElementById("trainingStrategy").value;
+        const course = document.getElementById("trainingCourse").value || "Curso";
+        const row = document.createElement("div");
+        row.className = "row";
+        row.innerHTML = "<span>" + source + "</span><span>" + strategy + "</span><span>" + course + "</span><span class='badge amber'>Pendiente de video</span>";
+        document.getElementById("trainingTable").appendChild(row);
+        state.trainings += 1;
+        updateStats();
+        showNotice("trainingNotice");
+      });
+
+      document.getElementById("activityForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+        const topic = document.getElementById("activityTopic").value;
+        const videoName = document.getElementById("videoName").value || "video_clase.mp4";
+        uploadArea.classList.add("ready");
+        document.getElementById("uploadTitle").textContent = "Video seleccionado";
+        document.getElementById("uploadText").textContent = videoName + " · enviado a carpeta compartida";
+        const item = document.createElement("div");
+        item.className = "folder-row";
+        item.innerHTML = "<div><strong>Aplicación registrada - Matemática</strong><span>" + topic + " · " + videoName + " · En revisión</span></div><button class='button' data-open='Aplicación registrada - Matemática'>Ver video</button>";
+        document.getElementById("myUploadsList").prepend(item);
+        const folderMap = {
+          "Cuestionarios interactivos": "folder-cuestionarios",
+          "Ejemplos reales": "folder-ejemplos",
+          "Participación en pizarra": "folder-pizarra",
+          "Juegos educativos": "folder-juegos"
+        };
+        const targetFolder = document.querySelector("#" + folderMap[topic] + " .recording-list");
+        if (targetFolder) {
+          const recording = document.createElement("div");
+          recording.className = "recording";
+          recording.innerHTML = "<strong>Matemática - aplicación registrada</strong><span class='muted'>María Torres · Nuevo video · En revisión</span><button class='button' data-open='Matemática - aplicación registrada'>Ver grabación</button>";
+          targetFolder.prepend(recording);
+        }
+        state.activities += 1;
+        state.evidence += 1;
+        updateStats();
+        bindEvidenceButtons();
+        showNotice("activityNotice");
+      });
+
+      document.getElementById("commentForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+        const text = document.getElementById("commentText").value.trim();
+        if (!text) return;
+        const article = document.createElement("article");
+        article.className = "comment";
+        article.innerHTML = "<strong>María Torres</strong><p>" + text.replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</p>";
+        document.getElementById("comments").prepend(article);
+        state.comments += 1;
+        updateStats();
+        showNotice("commentNotice");
+      });
+
+      function bindEvidenceButtons() {
+        document.querySelectorAll("[data-open]").forEach(function(button) {
+          button.onclick = function() {
+            document.getElementById("modalTitle").textContent = button.dataset.open;
+            document.getElementById("modalText").textContent = "Vista previa del video: " + button.dataset.open + ".";
+            document.getElementById("modalBackdrop").classList.add("show");
+          };
+        });
+      }
+
+      document.getElementById("closeModal").addEventListener("click", function() {
+        document.getElementById("modalBackdrop").classList.remove("show");
+      });
+
+      document.getElementById("modalBackdrop").addEventListener("click", function(event) {
+        if (event.target.id === "modalBackdrop") {
+          document.getElementById("modalBackdrop").classList.remove("show");
+        }
+      });
+
+      bindEvidenceButtons();
+      updateStats();
+    </script>
+  </body>
+</html>
